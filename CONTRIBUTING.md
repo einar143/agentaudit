@@ -1,9 +1,8 @@
 # Contributing
 
-agentaudit is a static security scanner for AI-agent configuration: MCP server
-configs, agent skills, and hooks. These files launch executables, grant
-permissions and feed trusted text to a model, yet they are rarely reviewed like
-code. Depth and correctness matter more than rule count.
+agentaudit is a static scanner with one question: can the code an MCP server
+runs change without anyone editing the config? Depth and correctness matter more
+than rule count. Work that does not help answer that question is out of scope.
 
 ## Principles
 
@@ -45,9 +44,7 @@ means a new parser, not changes to rules.
 
 A rule is a class in `src/agentaudit/rules/` decorated with `@register`:
 
-- `id`: `AA` + three digits, never reused. Families: `AA0xx` supply chain,
-  `AA1xx` permissions, `AA2xx` injection, `AA3xx` secrets, `AA4xx` hooks,
-  `AA5xx` toxic combinations.
+- `id`: `AA` + three digits, never reused. All rules are in the `AA0xx` supply-chain family.
 - `title`, `severity`, and a `check(target)` that yields `Finding`s.
 - Every finding carries a concrete `fix`.
 
@@ -65,8 +62,8 @@ the limit is written down in the rule doc.
 ## Conventions
 
 - Python 3.11+, type hints everywhere, `ruff` clean.
-- No network access during a scan. Static analysis only (a live mode is a
-  separate, later feature).
+- No network access during a scan. The planned `--resolve` flag is the only
+  exception: opt-in, registry metadata only, and it never runs a package.
 - Fixtures never contain real secrets, real hostnames or anything copied from
   a private setup. Synthesize them.
 - Exit codes: `0` clean, `1` findings, `2` a file could not be parsed.
