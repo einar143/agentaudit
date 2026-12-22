@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "bare-name": {
+      "command": "npx",
+      "args": ["-y", "@example/mcp-server"]
+    }
+  }
+}

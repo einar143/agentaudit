@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "latest-tag": {
+      "command": "npx",
+      "args": ["-y", "@example/mcp-server@latest"]
+    },
+    "dlx": {
+      "command": "pnpm",
+      "args": ["dlx", "@example/mcp-server"]
+    },
+    "not-in-lockfile": {
+      "command": "npx",
+      "args": ["-y", "example-other-server"]
+    },
+    "nested-only": {
+      "command": "npx",
+      "args": ["-y", "example-nested"]
+    }
+  }
+}

@@ -28,6 +28,8 @@ class McpServer(BaseModel):
     args: list[str] = Field(default_factory=list)
     env: dict[str, str] = Field(default_factory=dict)
     url: str | None = None
+    project_npm_packages: frozenset[str] = frozenset()
+    """Packages pinned by the npm lockfile of the project this config belongs to."""
 
     @property
     def location(self) -> str:

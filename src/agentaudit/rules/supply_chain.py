@@ -7,7 +7,7 @@ from collections.abc import Iterator
 from pathlib import PurePath
 from typing import Literal
 
-from agentaudit.model import Finding, ScanTarget, Severity
+from agentaudit.model import Finding, McpServer, ScanTarget, Severity
 from agentaudit.rules.base import Rule, register
 
 Ecosystem = Literal["npm", "python"]
@@ -24,13 +24,17 @@ def _program(command: str) -> str:
     return name
 
 
-def runner_args(command: str, args: list[str]) -> tuple[Ecosystem, list[str]] | None:
-    """Identify a package runner and return its ecosystem and remaining args."""
+def _argv(command: str, args: list[str]) -> list[str]:
+    """Return the command line with a `cmd /c` wrapper removed."""
     argv = [_program(command), *args]
     if argv[0] == "cmd" and len(argv) > 2 and argv[1].lower() == "/c":
         argv = [_program(argv[2]), *argv[3:]]
+    return argv
 
-    match argv:
+
+def runner_args(command: str, args: list[str]) -> tuple[Ecosystem, list[str]] | None:
+    """Identify a package runner and return its ecosystem and remaining args."""
+    match _argv(command, args):
         case ["npx" | "bunx", *rest]:
             return "npm", rest
         case ["pnpm" | "yarn", "dlx", *rest]:
@@ -69,6 +73,17 @@ def package_name(spec: str) -> str:
     return name[:at] if at > 0 else name
 
 
+def runs_project_copy(server: McpServer, spec: str) -> bool:
+    """True when `npx` uses the copy the project's lockfile pins.
+
+    npx prefers an installed local package only when asked by bare name. A tag such
+    as `@latest` is checked against the registry, and `dlx` runners always fetch.
+    """
+    if server.command is None or _argv(server.command, server.args)[0] != "npx":
+        return False
+    return spec in server.project_npm_packages
+
+
 def is_pinned(spec: str, ecosystem: Ecosystem) -> bool:
     if ecosystem == "python" and "==" in spec:
         return bool(_EXACT_PYTHON.match(spec.split("==", 1)[1]))
@@ -97,6 +112,8 @@ class UnpinnedPackage(Rule):
             spec = package_spec(rest)
             if spec is None or not is_registry_package(spec) or is_pinned(spec, ecosystem):
                 continue
+            if runs_project_copy(server, spec):
+                continue
             name = package_name(spec)
             pin = f"{name}@1.2.3" if ecosystem == "npm" else f"{name}==1.2.3"
             yield self.finding(
@@ -106,5 +123,8 @@ class UnpinnedPackage(Rule):
                 ),
                 file=server.source,
                 location=server.location,
-                fix=f"Pin an exact version, for example `{pin}`.",
+                fix=(
+                    f"Pin an exact version, for example `{pin}`. This fixes the package "
+                    "itself; its dependencies can still change."
+                ),
             )
