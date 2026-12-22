@@ -1,7 +1,7 @@
 [project]
 name = "agentaudit"
 version = "0.0.1"
-description = "Static security scanner for AI-agent configuration: MCP servers, skills and hooks."
+description = "Static scanner that checks whether the code an MCP server runs can change without a config edit."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"

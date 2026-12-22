@@ -14,7 +14,7 @@ from agentaudit.reporters import json_report, terminal
 from agentaudit.rules import all_rules
 
 app = typer.Typer(
-    help="Static security scanner for AI-agent configuration.",
+    help="Check whether the code your MCP servers run can change without a config edit.",
     no_args_is_help=True,
     add_completion=False,
 )
@@ -34,7 +34,7 @@ def scan(
         OutputFormat, typer.Option("--format", "-f", help="Report format.")
     ] = OutputFormat.terminal,
 ) -> None:
-    """Scan PATH for insecure agent configuration."""
+    """Scan PATH for MCP servers whose code can change without a config edit."""
     result = run_scan(path)
 
     if output_format is OutputFormat.json:
